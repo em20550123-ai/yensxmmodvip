@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Yensx Mod Generator</title>
+
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background: #000;
+            font-family: Arial;
+            color: white;
+            text-align: center;
+        }
+
+        .title {
+            font-size: 45px;
+            margin-top: 40px;
+            color: #00ffff;
+            text-shadow: 0 0 15px #00ffff;
+        }
+
+        .container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-top: 50px;
+        }
+
+        .card {
+            background: #111;
+            border: 2px solid #00ffff;
+            border-radius: 15px;
+            width: 260px;
+            margin: 20px;
+            padding: 25px;
+            box-shadow: 0 0 20px #00ffff;
+            transition: 0.3s;
+        }
+
+        .card:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 35px #ff00ff;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 10px 15px;
+            background: linear-gradient(90deg, #00ffff, #ff00ff);
+            color: black;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            border: none;
+        }
+
+        .btn:hover {
+            box-shadow: 0 0 20px #ff00ff;
+        }
+
+        .result-box {
+            margin-top: 20px;
+            padding: 10px;
+            background: #0f0f0f;
+            border: 1px solid #00ffff;
+            border-radius: 10px;
+            display: none;
+        }
+
+        .copy-btn {
+            margin-top: 8px;
+            padding: 6px 10px;
+            background: #00ffff;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .copy-btn:hover {
+            background: #ff00ff;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="title">⚡ YENSX MOD GENERATOR ⚡</div>
+
+    <div class="container">
+        {% for product in products %}
+        <div class="card">
+            <h2>{{ product.name }}</h2>
+            <p>📦 Stock: {{ product.stock }}</p>
+
+            {% if product.stock > 0 %}
+                <button class="btn" onclick="generateLicense({{ product.id }})">
+                    ⚡ GENERAR
+                </button>
+            {% else %}
+                <p style="color:red;">❌ SIN STOCK</p>
+            {% endif %}
+
+            <div class="result-box" id="result-{{ product.id }}">
+                <p id="license-{{ product.id }}"></p>
+                <button class="copy-btn" onclick="copyLicense({{ product.id }})">
+                    📋 Copiar
+                </button>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+<script>
+function generateLicense(productId) {
+    fetch('/buy/' + productId)
+    .then(response => response.json())
+    .then(data => {
+        const resultBox = document.getElementById("result-" + productId);
+        const licenseText = document.getElementById("license-" + productId);
+
+        if (data.status === "success") {
+            licenseText.innerText = "🔑 " + data.license;
+            resultBox.style.display = "block";
+        } else {
+            licenseText.innerText = "❌ SIN STOCK";
+            resultBox.style.display = "block";
+        }
+    });
+}
+
+function copyLicense(productId) {
+    const text = document.getElementById("license-" + productId).innerText.replace("🔑 ", "");
+    navigator.clipboard.writeText(text);
+    alert("Licencia copiada 🔥");
+}
+</script>
+
+</body>
+</html>
